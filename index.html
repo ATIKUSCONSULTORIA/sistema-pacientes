@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Sistema de Lembretes - Secretaria de Saúde de Camboriú</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  min-height: 100vh;
+}
+
+header {
+  background: rgba(44, 123, 229, 0.95);
+  color: #fff;
+  padding: 20px;
+  text-align: center;
+  font-weight: bold;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.logo-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.logo {
+  width: 50px;
+  height: 50px;
+  background: #fff;
+  border-radius: 50%;
+  padding: 8px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+}
+
+.logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.header-text {
+  text-align: center;
+}
+
+.header-text h1 {
+  font-size: 18px;
+  margin-bottom: 5px;
+}
+
+.header-text p {
+  font-size: 12px;
+  opacity: 0.9;
+}
+
+.container {
+  padding: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.upload-area {
+  background: rgba(255,255,255,0.95);
+  padding: 25px;
+  border-radius: 20px;
+  margin-bottom: 20px;
+  text-align: center;
+  border: 2px dashed #2c7be5;
+  transition: all 0.3s ease;
+}
+
+.upload-area:hover {
+  border-color: #f6c343;
+  background: #fff;
+  transform: translateY(-2px);
+}
+
+.upload-area h3 {
+  color: #333;
+  margin-bottom: 15px;
+}
+
+input[type="file"] {
+  padding: 12px;
+  margin: 10px 0;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+button {
+  padding: 12px 24px;
+  margin: 5px;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.2s ease;
+  font-size: 14px;
+}
+
+button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+
+button:active {
+  transform: translateY(0);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-15 {
+  background: linear-gradient(135deg, #f6c343, #f5a623);
+  color: #fff;
+}
+
+.btn-amanha {
+  background: linear-gradient(135deg, #e5533d, #c0392b);
+  color: #fff;
+}
+
+.btn-all {
+  background: linear-gradient(135deg, #25d366, #128C7E);
+  color: #fff;
+}
+
+.btn-update {
+  background: linear-gradient(135deg, #2c7be5, #1a5bbf);
+  color: #fff;
+}
+
+.btn-whats {
+  background: linear-gradient(135deg, #25d366, #128C7E);
+  color: #fff;
+  width: 100%;
+  margin-top: 12px;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 20px 0;
+  justify-content: center;
+}
+
+/* CARDS - COR PRETA GARANTIDA */
+.card {
+  background: #fff;
+  padding: 20px;
+  margin-bottom: 15px;
+  border-radius: 16px;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.07);
+  transition: all 0.3s ease;
+  animation: fadeInUp 0.4s ease-out;
+  color: #000000 !important;
+}
+
+.card * {
+  color: #000000 !important;
+}
+
+.card div {
+  color: #000000 !important;
+}
+
+.card span {
+  color: #000000 !important;
+}
+
+.card strong {
+  color: #000000 !important;
+  font-weight: bold;
+}
+
+.card b {
+  color: #000000 !important;
+  font-weight: bold;
+}
+
+.card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 28px rgba(0,0,0,0.15);
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.stats {
+  background: rgba(255,255,255,0.95);
+  padding: 15px;
+  border-radius: 16px;
+  margin-bottom: 20px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+  gap: 12px;
+  font-weight: bold;
+}
+
+.stat-item {
+  background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+  padding: 12px;
+  border-radius: 12px;
+  text-align: center;
+  font-size: 14px;
+  color: #333;
+}
+
+.stat-value {
+  font-size: 22px;
+  font-weight: bold;
+  color: #2c7be5;
+  display: block;
+}
+
+.loading {
+  text-align: center;
+  padding: 50px;
+  color: #fff;
+  font-size: 18px;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 50px;
+  color: #fff;
+  font-size: 18px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 20px;
+}
+
+.toast {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  padding: 12px 20px;
+  border-radius: 12px;
+  color: #fff;
+  font-weight: bold;
+  z-index: 1000;
+  animation: slideIn 0.3s ease;
+  max-width: 300px;
+}
+
+.toast-success {
+  background: #25d366;
+}
+
+.toast-error {
+  background: #e5533d;
+}
+
+.toast-info {
+  background: #2c7be5;
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding: 12px;
+  }
+  
+  button {
+    padding: 10px 16px;
+    font-size: 12px;
+  }
+  
+  .card {
+    padding: 15px;
+  }
+  
+  .stats {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  
+  .stat-item {
+    padding: 8px;
+    font-size: 12px;
+  }
+  
+  .stat-value {
+    font-size: 18px;
+  }
+  
+  .logo {
+    width: 40px;
+    height: 40px;
+  }
+  
+  .header-text h1 {
+    font-size: 14px;
+  }
+  
+  .header-text p {
+    font-size: 10px;
+  }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-container">
+    <div class="logo">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/7/74/Brasao_Camboriu_SantaCatarina_Brasil.svg" alt="Brasão Camboriú">
+    </div>
+    <div class="header-text">
+      <h1>SISTEMA DE LEMBRETE DE EXAMES</h1>
+      <p>SECRETARIA MUNICIPAL DE SAÚDE DE CAMBORIÚ</p>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <div class="upload-area">
+    <h3>📤 Importar Pacientes (Excel/CSV)</h3>
+    <input type="file" id="fileInput" accept=".xlsx, .xls, .csv">
+    <button onclick="importarArquivo()" id="btnImportar">📤 Enviar para Planilha</button>
+    <p style="font-size: 12px; color: #666; margin-top: 12px;">
+      ✅ Colunas: Nome, Telefone, Especialidade, Data, Hora, Local
+    </p>
+  </div>
+
+  <div class="stats" id="stats">
+    <div class="stat-item">
+      <span class="stat-value" id="totalPacientes">-</span>
+      Total
+    </div>
+    <div class="stat-item">
+      <span class="stat-value" id="ativosPacientes">-</span>
+      Ativos
+    </div>
+    <div class="stat-item">
+      <span class="stat-value" id="amanhaPacientes">-</span>
+      Amanhã
+    </div>
+    <div class="stat-item">
+      <span class="stat-value" id="quinzePacientes">-</span>
+      15 Dias
+    </div>
+    <div class="stat-item">
+      <span class="stat-value" id="locaisCount">-</span>
+      Locais
+    </div>
+  </div>
+
+  <div class="filters">
+    <button class="btn-15" onclick="enviarLote(15)">📅 15 dias antes</button>
+    <button class="btn-amanha" onclick="enviarLote(1)">⏰ Lembrar (1 dia)</button>
+    <button class="btn-all" onclick="enviarLote('all')">📲 Enviar todos pendentes</button>
+    <button class="btn-update" onclick="carregarPacientes(true)">🔄 Atualizar lista</button>
+  </div>
+
+  <h3 style="color: #fff; margin-bottom: 15px;">📋 Pacientes Agendados</h3>
+  <div id="listaPacientes" class="loading">
+    🔄 Carregando pacientes...
+  </div>
+</div>
+
+<script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+
+<script>
+// ============================================
+// CONFIGURAÇÕES
+// ============================================
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz3PjoqFT8LhAOLerTWGpfoUqStzdRx20m4jtT7U56FU3zv8_LWQJ0MIAb3Lf3ZYjtg/exec";
+const BASE_URL = "https://ATIKUSCONSULTORIA.github.io/sistema-pacientes";
+
+let pacientesCache = [];
+let isLoading = false;
+
+// ============================================
+// TOAST NOTIFICATION
+// ============================================
+function showToast(message, type = 'success') {
+  const toast = document.createElement('div');
+  toast.className = `toast toast-${type}`;
+  toast.textContent = message;
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 3000);
+}
+
+// ============================================
+// FUNÇÃO PARA FORMATAR DATA
+// ============================================
+function formatarData(dataValue) {
+  if (!dataValue) return '';
+  
+  if (typeof dataValue === 'string' && dataValue.includes('/')) {
+    return dataValue;
+  }
+  
+  try {
+    let data;
+    if (typeof dataValue === 'string') {
+      data = new Date(dataValue);
+    } else if (typeof dataValue === 'number') {
+      const excelEpoch = new Date(1899, 11, 30);
+      data = new Date(excelEpoch.getTime() + (dataValue * 86400000));
+    } else {
+      data = new Date(dataValue);
+    }
+    
+    if (isNaN(data.getTime())) return '';
+    
+    const dia = String(data.getDate()).padStart(2, '0');
+    const mes = String(data.getMonth() + 1).padStart(2, '0');
+    const ano = data.getFullYear();
+    
+    return `${dia}/${mes}/${ano}`;
+  } catch (error) {
+    console.error('Erro ao formatar data:', dataValue, error);
+    return '';
+  }
+}
+
+// ============================================
+// FUNÇÃO PARA FORMATAR HORA
+// ============================================
+function formatarHora(horaValue) {
+  if (!horaValue) return '';
+  
+  if (typeof horaValue === 'string' && horaValue.match(/^\d{2}:\d{2}/)) {
+    return horaValue;
+  }
+  
+  try {
+    let data;
+    if (typeof horaValue === 'string') {
+      data = new Date(horaValue);
+    } else if (typeof horaValue === 'number') {
+      const totalSegundos = Math.round(horaValue * 86400);
+      const horas = Math.floor(totalSegundos / 3600);
+      const minutos = Math.floor((totalSegundos % 3600) / 60);
+      return `${String(horas).padStart(2, '0')}:${String(minutos).padStart(2, '0')}`;
+    } else {
+      data = new Date(horaValue);
+    }
+    
+    if (isNaN(data.getTime())) return '';
+    
+    const horas = String(data.getHours()).padStart(2, '0');
+    const minutos = String(data.getMinutes()).padStart(2, '0');
+    
+    return `${horas}:${minutos}`;
+  } catch (error) {
+    console.error('Erro ao formatar hora:', horaValue, error);
+    return '';
+  }
+}
+
+// ============================================
+// CALCULAR DIFERENÇA DE DIAS
+// ============================================
+function calcularDiferencaDias(dataStr) {
+  if (!dataStr) return null;
+  try {
+    const hoje = new Date();
+    hoje.setHours(0, 0, 0, 0);
+    
+    let dataFormatada;
+    
+    if (typeof dataStr === 'string' && dataStr.includes('/')) {
+      const partes = dataStr.split('/');
+      dataFormatada = new Date(partes[2], partes[1] - 1, partes[0]);
+    } else {
+      dataFormatada = new Date(dataStr);
+    }
+    
+    dataFormatada.setHours(0, 0, 0, 0);
+    
+    if (isNaN(dataFormatada.getTime())) return null;
+    
+    return Math.round((dataFormatada - hoje) / (1000 * 60 * 60 * 24));
+  } catch (error) {
+    console.error('Erro ao calcular diferença:', dataStr, error);
+    return null;
+  }
+}
+
+// ============================================
+// FORMATA TELEFONE
+// ============================================
+function formatarTelefone(telefone) {
+  if (!telefone) return '';
+  let tel = String(telefone).replace(/\D/g, '');
+  if (tel.length === 11) {
+    return `(${tel.substring(0,2)}) ${tel.substring(2,7)}-${tel.substring(7)}`;
+  }
+  return telefone;
+}
+
+// ============================================
+// CARREGAR PACIENTES
+// ============================================
+async function carregarPacientes(forcarAtualizacao = false) {
+  if (isLoading) return;
+  
+  if (!forcarAtualizacao && pacientesCache.length > 0) {
+    exibirListaPacientes(pacientesCache.filter(p => p.Status !== "Cancelado"));
+    return;
+  }
+  
+  isLoading = true;
+  const listaDiv = document.getElementById('listaPacientes');
+  listaDiv.innerHTML = '<div class="loading">🔄 Carregando pacientes...</div>';
+  
+  try {
+    const url = `${SCRIPT_URL}?t=${Date.now()}`;
+    console.log('Buscando dados de:', url);
+    
+    const response = await fetch(url);
+    const pacientes = await response.json();
+    
+    console.log('Pacientes carregados:', pacientes.length);
+    
+    if (Array.isArray(pacientes) && pacientes.length > 0) {
+      pacientes.forEach(p => {
+        p.DataOriginal = p.Data;
+        p.HoraOriginal = p.Hora;
+        p.Data = formatarData(p.Data);
+        p.Hora = formatarHora(p.Hora);
+      });
+      
+      pacientesCache = pacientes;
+      const ativos = pacientes.filter(p => p.Status !== "Cancelado");
+      exibirListaPacientes(ativos);
+      atualizarEstatisticas(pacientes);
+    } else {
+      listaDiv.innerHTML = `
+        <div class="empty-state">
+          📭 Nenhum paciente encontrado na planilha<br>
+          <small>Importe um arquivo Excel para começar</small>
+        </div>
+      `;
+      pacientesCache = [];
+      atualizarEstatisticas([]);
+    }
+    
+  } catch (error) {
+    console.error('Erro ao carregar:', error);
+    listaDiv.innerHTML = `
+      <div class="empty-state">
+        ❌ Erro ao conectar com a planilha<br>
+        <small>${error.message}</small><br><br>
+        <button onclick="carregarPacientes(true)" style="background: #fff; color: #333; padding: 10px 20px; border-radius: 10px; cursor: pointer;">
+          🔄 Tentar novamente
+        </button>
+      </div>
+    `;
+    pacientesCache = [];
+    atualizarEstatisticas([]);
+  } finally {
+    isLoading = false;
+  }
+}
+
+// ============================================
+// IMPORTAÇÃO DE ARQUIVO
+// ============================================
+async function importarArquivo() {
+  const file = document.getElementById('fileInput').files[0];
+  if (!file) {
+    showToast('❌ Selecione um arquivo Excel/CSV', 'error');
+    return;
+  }
+
+  const btnImportar = document.getElementById('btnImportar');
+  btnImportar.disabled = true;
+  btnImportar.textContent = '📤 Enviando...';
+
+  const reader = new FileReader();
+  
+  reader.onload = async function(e) {
+    try {
+      const data = new Uint8Array(e.target.result);
+      const workbook = XLSX.read(data, { type: 'array' });
+      const primeiraPlanilha = workbook.Sheets[workbook.SheetNames[0]];
+      const json = XLSX.utils.sheet_to_json(primeiraPlanilha);
+      
+      if (!json.length) {
+        showToast('❌ Arquivo vazio ou formato inválido', 'error');
+        btnImportar.disabled = false;
+        btnImportar.textContent = '📤 Enviar para Planilha';
+        return;
+      }
+      
+      const primeiroItem = json[0];
+      if (!primeiroItem.Nome || !primeiroItem.Telefone) {
+        showToast('⚠️ O arquivo deve conter: Nome, Telefone, Especialidade, Data, Hora, Local', 'error');
+        btnImportar.disabled = false;
+        btnImportar.textContent = '📤 Enviar para Planilha';
+        return;
+      }
+      
+      showToast(`📤 Importando ${json.length} pacientes...`, 'info');
+      
+      await fetch(SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(json)
+      });
+      
+      showToast(`✅ ${json.length} pacientes importados com sucesso!`, 'success');
+      document.getElementById('fileInput').value = '';
+      setTimeout(() => carregarPacientes(true), 2000);
+      
+    } catch (error) {
+      console.error('Erro na importação:', error);
+      showToast('❌ Erro ao importar. Tente novamente.', 'error');
+    } finally {
+      btnImportar.disabled = false;
+      btnImportar.textContent = '📤 Enviar para Planilha';
+    }
+  };
+  
+  reader.onerror = function() {
+    showToast('❌ Erro ao ler o arquivo', 'error');
+    btnImportar.disabled = false;
+    btnImportar.textContent = '📤 Enviar para Planilha';
+  };
+  
+  reader.readAsArrayBuffer(file);
+}
+
+// ============================================
+// ESTATÍSTICAS
+// ============================================
+function atualizarEstatisticas(pacientes) {
+  const total = pacientes.length;
+  const ativos = pacientes.filter(p => p.Status !== "Cancelado").length;
+  const amanha = pacientes.filter(p => p.Status !== "Cancelado" && calcularDiferencaDias(p.Data) === 1).length;
+  const quinzeDias = pacientes.filter(p => p.Status !== "Cancelado" && calcularDiferencaDias(p.Data) === 15).length;
+  
+  const locais = new Set();
+  pacientes.forEach(p => {
+    if (p.Local && p.Status !== "Cancelado") {
+      locais.add(p.Local);
+    }
+  });
+  
+  document.getElementById('totalPacientes').textContent = total;
+  document.getElementById('ativosPacientes').textContent = ativos;
+  document.getElementById('amanhaPacientes').textContent = amanha;
+  document.getElementById('quinzePacientes').textContent = quinzeDias;
+  document.getElementById('locaisCount').textContent = locais.size;
+}
+
+// ============================================
+// EXIBIR LISTA - SEM LINK DE CANCELAMENTO NO CARD
+// ============================================
+function exibirListaPacientes(pacientes) {
+  if (!pacientes.length) {
+    document.getElementById('listaPacientes').innerHTML = `
+      <div class="empty-state">
+        ✅ Nenhum paciente ativo no momento<br>
+        <small>Importe pacientes para começar</small>
+      </div>
+    `;
+    return;
+  }
+  
+  const html = pacientes.map(paciente => {
+    const diffDias = calcularDiferencaDias(paciente.Data);
+    const isProximo = diffDias === 1 || diffDias === 15;
+    let corBorda = '';
+    
+    if (diffDias === 1) corBorda = 'border-left: 4px solid #e5533d';
+    else if (diffDias === 15) corBorda = 'border-left: 4px solid #f6c343';
+    
+    // MENSAGEM DO WHATSAPP - SEM LINK DE CANCELAMENTO
+    const mensagem = `🏥 *LEMBRETE DE CONSULTA*
+
+Olá ${paciente.Nome}! 
+
+Sua consulta está agendada para:
+📅 Data: ${paciente.Data}
+⏰ Hora: ${paciente.Hora}
+🩺 Especialidade: ${paciente.Especialidade}
+📍 Local: ${paciente.Local || "Não informado"}
+
+📌 Caso não possa comparecer, favor entrar em contato com a unidade de saúde.
+
+Atenciosamente,
+Secretaria Municipal de Saúde de Camboriú`;
+    
+    const telefoneLimpo = String(paciente.Telefone || '').replace(/\D/g, '');
+    const linkWhatsApp = `https://wa.me/55${telefoneLimpo}?text=${encodeURIComponent(mensagem)}`;
+    
+    const localExibido = paciente.Local || "Não informado";
+    
+    return `
+      <div class="card" style="${corBorda}">
+        <div style="display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap;">
+          <div>
+            <b style="font-size: 16px;">👤 ${paciente.Nome || 'Nome não informado'}</b>
+          </div>
+          ${isProximo ? '<span style="background: #e5533d; color: #fff; padding: 4px 10px; border-radius: 20px; font-size: 11px;">⚠️ Próximo</span>' : ''}
+        </div>
+        
+        <div style="margin-top: 10px;">
+          <div>🩺 <strong>Especialidade:</strong> ${paciente.Especialidade || 'Não informada'}</div>
+          <div>📅 <strong>Data:</strong> ${paciente.Data || 'Não informada'} ${diffDias !== null && !isNaN(diffDias) ? `(em ${diffDias} dias)` : ''}</div>
+          <div>⏰ <strong>Hora:</strong> ${paciente.Hora || 'Não informada'}</div>
+          <div>📍 <strong>Local:</strong> ${localExibido}</div>
+          <div>📞 <strong>Telefone:</strong> ${formatarTelefone(paciente.Telefone)}</div>
+        </div>
+        
+        <button class="btn-whats" onclick="window.open('${linkWhatsApp}', '_blank')">
+          💬 Enviar WhatsApp
+        </button>
+      </div>
+    `;
+  }).join('');
+  
+  document.getElementById('listaPacientes').innerHTML = html;
+}
+
+// ============================================
+// ENVIO EM LOTE - SEM LINK DE CANCELAMENTO
+// ============================================
+function enviarLote(tipo) {
+  let pacientesFiltrados = [];
+  
+  if (tipo === 'all') {
+    pacientesFiltrados = pacientesCache.filter(p => {
+      if (p.Status === "Cancelado") return false;
+      const diff = calcularDiferencaDias(p.Data);
+      return diff === 1 || diff === 15;
+    });
+  } else {
+    pacientesFiltrados = pacientesCache.filter(p => {
+      if (p.Status === "Cancelado") return false;
+      return calcularDiferencaDias(p.Data) === tipo;
+    });
+  }
+  
+  if (!pacientesFiltrados.length) {
+    showToast('❌ Nenhum paciente encontrado com esse critério', 'error');
+    return;
+  }
+  
+  const tipoTexto = tipo === 1 ? 'amanhã' : (tipo === 15 ? 'em 15 dias' : 'pendentes');
+  
+  if (!confirm(`📨 Enviar mensagens para ${pacientesFiltrados.length} paciente(s) (${tipoTexto})?\n\nIsso abrirá ${pacientesFiltrados.length} abas do WhatsApp.`)) {
+    return;
+  }
+  
+  showToast(`📨 Abrindo ${pacientesFiltrados.length} conversas...`, 'info');
+  
+  pacientesFiltrados.forEach((paciente, index) => {
+    // MENSAGEM DO WHATSAPP EM LOTE - SEM LINK DE CANCELAMENTO
+    const mensagem = `🏥 *LEMBRETE DE CONSULTA*
+
+Olá ${paciente.Nome}! 
+
+Sua consulta de ${paciente.Especialidade} será ${calcularDiferencaDias(paciente.Data) === 1 ? 'AMANHÃ' : 'em 15 dias'}!
+📅 Data: ${paciente.Data}
+⏰ Hora: ${paciente.Hora}
+📍 Local: ${paciente.Local || "unidade de saúde"}
+
+📌 Caso não possa comparecer, favor entrar em contato com a unidade de saúde.
+
+Atenciosamente,
+Secretaria Municipal de Saúde de Camboriú`;
+    
+    const telefoneLimpo = String(paciente.Telefone || '').replace(/\D/g, '');
+    const link = `https://wa.me/55${telefoneLimpo}?text=${encodeURIComponent(mensagem)}`;
+    
+    setTimeout(() => {
+      window.open(link, '_blank');
+    }, index * 800);
+  });
+}
+
+// ============================================
+// INICIALIZAÇÃO
+// ============================================
+document.addEventListener('DOMContentLoaded', () => {
+  carregarPacientes();
+});
+
+setInterval(() => {
+  if (!isLoading) {
+    carregarPacientes(true);
+  }
+}, 60000);
+</script>
+</body>
+</html>
